@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -8,14 +9,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('products', function (Blueprint $table) {
+        Schema::create('room_types', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('category')->nullable();
             $table->text('description')->nullable();
-            $table->decimal('price', 15, 2);
-            $table->integer('stock')->nullable();
-            $table->string('unit')->nullable();
+            $table->decimal('price_per_night', 15, 2);
+            $table->integer('capacity')->nullable();
+            $table->string('bed_type')->nullable();
+            $table->text('facilities')->nullable();
             $table->string('image')->nullable();
             $table->string('status')->default('active');
             $table->timestamps();
@@ -24,6 +25,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('products');
+        Schema::dropIfExists('room_types');
     }
 };

@@ -1,3 +1,4 @@
+
 @extends('admin.layouts.app')
 
 @section('title', 'Tambah Pengumuman')
@@ -14,16 +15,27 @@
         @csrf
 
         <label>Judul Pengumuman</label>
-        <input type="text" name="title" required>
+        <input type="text" name="title"
+               value="{{ old('title') }}" required>
+
+        <br><br>
 
         <label>Isi Pengumuman</label>
-        <textarea name="content" rows="6" required></textarea>
+        <textarea name="content" rows="6" required>{{ old('content') }}</textarea>
+
+        <br><br>
 
         <label>Status Publikasi</label>
         <select name="is_published" required>
-            <option value="0">Draft</option>
-            <option value="1">Publikasikan</option>
+            <option value="0" {{ old('is_published', '0') == '0' ? 'selected' : '' }}>
+                Draft
+            </option>
+            <option value="1" {{ old('is_published') == '1' ? 'selected' : '' }}>
+                Publikasikan
+            </option>
         </select>
+
+        <br><br>
 
         <button type="submit">Simpan Pengumuman</button>
 

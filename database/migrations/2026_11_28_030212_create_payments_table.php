@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -11,13 +12,13 @@ return new class extends Migration
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('order_id')
-                  ->constrained('orders')
+            $table->foreignId('booking_id')
+                  ->constrained('bookings')
                   ->cascadeOnDelete();
 
             $table->string('payment_method');
             $table->decimal('amount', 15, 2);
-            $table->string('proof');
+            $table->string('proof')->nullable();
             $table->string('status')->default('pending');
             $table->text('admin_note')->nullable();
 

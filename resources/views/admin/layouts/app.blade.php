@@ -3,136 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Admin')</title>
-
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            color: #333;
-        }
-
-        nav {
-            background: #263b5e;
-            padding: 18px 25px;
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            flex-wrap: wrap;
-        }
-
-        nav a, nav button {
-            color: white;
-            text-decoration: none;
-            border: none;
-            background: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px #00000010;
-        }
-
-        input, textarea, select {
-            width: 100%;
-            padding: 10px;
-            margin: 8px 0 15px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        button, .btn {
-            display: inline-block;
-            padding: 9px 14px;
-            background: #263b5e;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        .green { background: #198754; }
-        .red { background: #c0392b; }
-        .orange { background: #e67e22; }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: left;
-            vertical-align: top;
-        }
-
-        th { background: #e9edf3; }
-
-        .success { color: #198754; }
-        .error { color: #c0392b; }
-
-        .actions {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-    </style>
+    <title>@yield('title', 'Admin Panel')</title>
+    @vite([
+        'resources/css/app.css',
+        'resources/css/hotel.css',
+        'resources/js/app.js'
+    ])
 </head>
-
 <body>
 
-<nav>
-    <strong style="color:white;">ADMIN PANEL</strong>
+<div class="admin-wrapper">
 
-    <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-    <a href="{{ route('admin.registrations') }}">Pendaftaran</a>
-    <a href="{{ route('admin.products') }}">Produk</a>
-    <a href="{{ route('admin.orders') }}">Pesanan</a>
-    <a href="{{ route('admin.payments') }}">Pembayaran</a>
-    <a href="{{ route('admin.announcements') }}">Pengumuman</a>
+    <aside class="admin-sidebar">
 
-    <form action="{{ route('admin.logout') }}" method="POST" style="margin-left:auto;">
-        @csrf
-        <button type="submit">Logout</button>
-    </form>
-</nav>
+        <a href="{{ route('admin.dashboard') }}" class="brand">
+            GRAND<span>STAY.</span>
+        </a>
 
-<div class="container">
+        <div class="sidebar-label">Menu Utama</div>
 
-    @if(session('success'))
-        <div class="card success">{{ session('success') }}</div>
-    @endif
+        <nav class="admin-menu">
+            <a href="{{ route('admin.dashboard') }}">◈ Dashboard</a>
+            <a href="{{ route('admin.registrations') }}">♙ Pendaftaran</a>
+            <a href="{{ route('admin.room') }}">▦ Data Kamar</a>
+            <a href="{{ route('admin.room-types') }}">▤ Tipe Kamar</a>
+            <a href="{{ route('admin.bookings') }}">▣ Pemesanan</a>
+            <a href="{{ route('admin.payments') }}">▧ Pembayaran</a>
+            <a href="{{ route('admin.announcements') }}">▤ Pengumuman</a>
+        </nav>
 
-    @if(session('error'))
-        <div class="card error">{{ session('error') }}</div>
-    @endif
+        <div class="sidebar-label">Akun</div>
 
-    @if($errors->any())
-        <div class="card error">
-            @foreach($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
+        <nav class="admin-menu">
+            <a href="{{ url('/') }}">↗ Lihat Website</a>
+        </nav>
 
-    @yield('content')
+    </aside>
+
+    <div class="admin-main">
+
+        <header class="admin-topbar">
+            <strong>@yield('title', 'Dashboard Admin')</strong>
+
+            <form action="{{ route('admin.logout') }}" method="POST" style="margin:0">
+                @csrf
+                <button type="submit" class="btn-danger btn-sm">Keluar</button>
+            </form>
+        </header>
+
+        <main class="admin-content">
+
+            @if(session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert alert-danger">
+                    <strong>Terjadi kesalahan:</strong>
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            @yield('content')
+
+        </main>
+
+    </div>
 
 </div>
 

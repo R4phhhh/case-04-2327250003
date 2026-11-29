@@ -18,21 +18,27 @@
         <input type="text" name="title"
                value="{{ old('title', $announcement->title) }}" required>
 
+        <br><br>
+
         <label>Isi Pengumuman</label>
         <textarea name="content" rows="6" required>{{ old('content', $announcement->content) }}</textarea>
+
+        <br><br>
 
         <label>Status Publikasi</label>
         <select name="is_published" required>
             <option value="0"
-                {{ !$announcement->is_published ? 'selected' : '' }}>
+                {{ old('is_published', $announcement->is_published ? '1' : '0') == '0' ? 'selected' : '' }}>
                 Draft
             </option>
 
             <option value="1"
-                {{ $announcement->is_published ? 'selected' : '' }}>
+                {{ old('is_published', $announcement->is_published ? '1' : '0') == '1' ? 'selected' : '' }}>
                 Publikasikan
             </option>
         </select>
+
+        <br><br>
 
         <button type="submit">Simpan Perubahan</button>
 

@@ -14,12 +14,12 @@
 
 <div class="card">
     <h3>Total Pesanan</h3>
-    <h2>{{ $totalOrders }}</h2>
+    <h2>{{ $totalBookings }}</h2>
 </div>
 
 <div class="card">
     <h3>Pesanan Menunggu Verifikasi</h3>
-    <h2>{{ $pendingOrders }}</h2>
+    <h2>{{ $pendingBookings }}</h2>
 </div>
 
 @endsection

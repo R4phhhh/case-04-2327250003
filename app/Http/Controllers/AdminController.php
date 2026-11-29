@@ -3,8 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\Product;
-use App\Models\Order;
+use App\Models\RoomType;
+use App\Models\Room;
+use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\Announcement;
 use Illuminate\Http\Request;
@@ -16,22 +17,29 @@ class AdminController extends Controller
     public function dashboard()
     {
         $totalUsers = User::where('role', 'user')->count();
+
         $pendingUsers = User::where('role', 'user')
-            ->where('status', 'pending')->count();
+            ->where('status', 'pending')
+            ->count();
 
-        $totalProducts = Product::count();
-        $totalOrders = Order::count();
+        $totalRoomTypes = RoomType::count();
+        $totalRooms = Room::count();
 
-        $pendingOrders = Order::where('status', 'pending')->count();
+        $totalBookings = Booking::count();
 
-        $pendingPayments = Payment::where('status', 'pending')->count();
+        $pendingBookings = Booking::where('status', 'pending')
+            ->count();
+
+        $pendingPayments = Payment::where('status', 'pending')
+            ->count();
 
         return view('admin.dashboard', compact(
             'totalUsers',
             'pendingUsers',
-            'totalProducts',
-            'totalOrders',
-            'pendingOrders',
+            'totalRoomTypes',
+            'totalRooms',
+            'totalBookings',
+            'pendingBookings',
             'pendingPayments'
         ));
     }
@@ -62,127 +70,215 @@ class AdminController extends Controller
             'admin_note' => $request->admin_note,
         ]);
 
-        return back()->with('success', 'Status pendaftaran berhasil diperbarui.');
+        return back()->with(
+            'success',
+            'Status pendaftaran berhasil diperbarui.'
+        );
     }
 
-    // MANAJEMEN PRODUK
-    public function products()
+    // MANAJEMEN TIPE KAMAR
+    public function roomTypes()
     {
-        $products = Product::latest()->get();
-
-        return view('admin.products.index', compact('products'));
-    }
-
-    public function productCreate()
-    {
-        return view('admin.products.create');
-    }
-
-    public function productStore(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'nullable|integer|min:0',
-            'unit' => 'nullable|string|max:100',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'status' => 'required|in:active,inactive',
-        ]);
-
-        $data = $request->except('image');
-
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')
-                ->store('products', 'public');
-        }
-
-        Product::create($data);
-
-        return redirect()->route('admin.products')
-            ->with('success', 'Produk berhasil ditambahkan.');
-    }
-
-    public function productEdit(Product $product)
-    {
-        return view('admin.products.edit', compact('product'));
-    }
-
-    public function productUpdate(Request $request, Product $product)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'category' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'nullable|integer|min:0',
-            'unit' => 'nullable|string|max:100',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'status' => 'required|in:active,inactive',
-        ]);
-
-        $data = $request->except('image');
-
-        if ($request->hasFile('image')) {
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
-            }
-
-            $data['image'] = $request->file('image')
-                ->store('products', 'public');
-        }
-
-        $product->update($data);
-
-        return redirect()->route('admin.products')
-            ->with('success', 'Produk berhasil diperbarui.');
-    }
-
-    public function productDelete(Product $product)
-    {
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
-        }
-
-        $product->delete();
-
-        return back()->with('success', 'Produk berhasil dihapus.');
-    }
-
-    // VERIFIKASI PESANAN
-    public function orders()
-    {
-        $orders = Order::with('user', 'orderItems', 'payments')
+        $roomTypes = RoomType::withCount('rooms')
             ->latest()
             ->get();
 
-        return view('admin.orders', compact('orders'));
+        return view('admin.room-types.index', compact('roomTypes'));
     }
 
-    public function orderUpdate(Request $request, Order $order)
+    public function roomTypeCreate()
+    {
+        return view('admin.room-types.create');
+    }
+
+    public function roomTypeStore(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'required|string',
+            'bed_type' => 'required|string|max:255',
+            'price_per_night' => 'required|numeric|min:0',
+            'capacity' => 'required|integer|min:1',
+            'facilities' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        $data = $request->except('image');
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')
+                ->store('room-types', 'public');
+        }
+
+        RoomType::create($data);
+
+        return redirect()->route('admin.room-types')
+            ->with('success', 'Tipe kamar berhasil ditambahkan.');
+    }
+
+    public function roomTypeEdit(RoomType $roomType)
+    {
+        return view('admin.room-types.edit', compact('roomType'));
+    }
+
+    public function roomTypeUpdate(Request $request, RoomType $roomType)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price_per_night' => 'required|numeric|min:0',
+            'capacity' => 'required|integer|min:1',
+            'bed_type' => 'nullable|string|max:255',
+            'facilities' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        $data = $request->except('image');
+
+        if ($request->hasFile('image')) {
+            if ($roomType->image) {
+                Storage::disk('public')->delete($roomType->image);
+            }
+
+            $data['image'] = $request->file('image')
+                ->store('room-types', 'public');
+        }
+
+        $roomType->update($data);
+
+        return redirect()->route('admin.room-types')
+            ->with('success', 'Tipe kamar berhasil diperbarui.');
+    }
+
+    public function roomTypeDelete(RoomType $roomType)
+    {
+        if ($roomType->rooms()->exists()) {
+            return back()->with(
+                'error',
+                'Tipe kamar tidak dapat dihapus karena masih memiliki data kamar.'
+            );
+        }
+
+        if ($roomType->image) {
+            Storage::disk('public')->delete($roomType->image);
+        }
+
+        $roomType->delete();
+
+        return back()->with('success', 'Tipe kamar berhasil dihapus.');
+    }
+
+    // MANAJEMEN NOMOR KAMAR
+    public function rooms()
+    {
+        $rooms = Room::with('roomType')
+            ->latest()
+            ->get();
+
+        $roomTypes = RoomType::where('status', 'active')
+            ->get();
+
+        return view('admin.rooms.index', compact(
+            'rooms',
+            'roomTypes'
+        ));
+    }
+
+    public function roomStore(Request $request)
+    {
+        $request->validate([
+            'room_type_id' => 'required|exists:room_types,id',
+            'room_number' => 'required|string|max:50|unique:rooms,room_number',
+            'floor' => 'nullable|integer|min:1',
+            'status' => 'required|in:available,maintenance,inactive',
+        ]);
+
+        Room::create([
+            'room_type_id' => $request->room_type_id,
+            'room_number' => $request->room_number,
+            'floor' => $request->floor,
+            'status' => $request->status,
+        ]);
+
+        return back()->with('success', 'Kamar berhasil ditambahkan.');
+    }
+
+    public function roomUpdate(Request $request, Room $room)
+    {
+        $request->validate([
+            'room_type_id' => 'required|exists:room_types,id',
+            'room_number' => 'required|string|max:50|unique:rooms,room_number,' . $room->id,
+            'floor' => 'nullable|integer|min:1',
+            'status' => 'required|in:available,maintenance,inactive',
+        ]);
+
+        $room->update([
+            'room_type_id' => $request->room_type_id,
+            'room_number' => $request->room_number,
+            'floor' => $request->floor,
+            'status' => $request->status,
+        ]);
+
+        return back()->with('success', 'Data kamar berhasil diperbarui.');
+    }
+
+    public function roomDelete(Room $room)
+    {
+        if ($room->bookingDetails()->exists()) {
+            return back()->with(
+                'error',
+                'Kamar tidak dapat dihapus karena memiliki riwayat pemesanan.'
+            );
+        }
+
+        $room->delete();
+
+        return back()->with('success', 'Kamar berhasil dihapus.');
+    }
+
+    // VERIFIKASI PEMESANAN
+    public function bookings()
+    {
+        $bookings = Booking::with(
+            'user',
+            'bookingDetails.room.roomType',
+            'payments'
+        )->latest()->get();
+
+        return view('admin.bookings', compact('bookings'));
+    }
+
+    public function bookingUpdate(Request $request, Booking $booking)
     {
         $request->validate([
             'status' => 'required|in:accepted,rejected',
             'admin_note' => 'nullable|string|max:1000',
         ]);
 
-        if ($order->status !== 'pending') {
-            return back()->with('error', 'Pesanan ini sudah diverifikasi.');
+        if ($booking->status !== 'pending') {
+            return back()->with(
+                'error',
+                'Pemesanan ini sudah diverifikasi.'
+            );
         }
 
-        $order->update([
+        $booking->update([
             'status' => $request->status,
             'admin_note' => $request->admin_note,
         ]);
 
-        return back()->with('success', 'Status pesanan berhasil diperbarui.');
+        return back()->with(
+            'success',
+            'Status pemesanan berhasil diperbarui.'
+        );
     }
 
     // VERIFIKASI PEMBAYARAN
     public function payments()
     {
-        $payments = Payment::with('order.user')
+        $payments = Payment::with('booking.user')
             ->latest()
             ->get();
 
@@ -197,7 +293,10 @@ class AdminController extends Controller
         ]);
 
         if ($payment->status !== 'pending') {
-            return back()->with('error', 'Pembayaran ini sudah diverifikasi.');
+            return back()->with(
+                'error',
+                'Pembayaran ini sudah diverifikasi.'
+            );
         }
 
         $payment->update([
@@ -205,7 +304,10 @@ class AdminController extends Controller
             'admin_note' => $request->admin_note,
         ]);
 
-        return back()->with('success', 'Status pembayaran berhasil diperbarui.');
+        return back()->with(
+            'success',
+            'Status pembayaran berhasil diperbarui.'
+        );
     }
 
     // MANAJEMEN PENGUMUMAN
@@ -213,7 +315,10 @@ class AdminController extends Controller
     {
         $announcements = Announcement::latest()->get();
 
-        return view('admin.announcements.index', compact('announcements'));
+        return view(
+            'admin.announcements.index',
+            compact('announcements')
+        );
     }
 
     public function announcementCreate()
@@ -243,11 +348,16 @@ class AdminController extends Controller
 
     public function announcementEdit(Announcement $announcement)
     {
-        return view('admin.announcements.edit', compact('announcement'));
+        return view(
+            'admin.announcements.edit',
+            compact('announcement')
+        );
     }
 
-    public function announcementUpdate(Request $request, Announcement $announcement)
-    {
+    public function announcementUpdate(
+        Request $request,
+        Announcement $announcement
+    ) {
         $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',

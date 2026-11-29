@@ -4,21 +4,21 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Product extends Model
+class RoomType extends Model
 {
     protected $fillable = [
         'name',
-        'category',
         'description',
-        'price',
-        'stock',
-        'unit',
+        'price_per_night',
+        'capacity',
+        'bed_type',
+        'facilities',
         'image',
         'status',
     ];
 
-    public function orderItems()
+    public function rooms()
     {
-        return $this->hasMany(OrderItem::class);
+        return $this->hasMany(Room::class);
     }
 }

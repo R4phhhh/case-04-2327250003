@@ -16,6 +16,12 @@
         <label>Email</label>
         <input type="email" name="email" value="{{ old('email') }}" required>
 
+        @error('email')
+            <div class="alert alert-danger">
+                {{ $message }}
+            </div>
+        @enderror
+
         <label>Password</label>
         <input type="password" name="password" required>
 

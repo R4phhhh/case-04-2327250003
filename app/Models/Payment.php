@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Payment extends Model
 {
     protected $fillable = [
-        'order_id',
+        'booking_id',
         'payment_method',
         'amount',
         'proof',
@@ -15,8 +15,12 @@ class Payment extends Model
         'admin_note',
     ];
 
-    public function order()
+    protected $casts = [
+        'amount' => 'decimal:2',
+    ];
+
+    public function booking()
     {
-        return $this->belongsTo(Order::class);
+        return $this->belongsTo(Booking::class);
     }
 }

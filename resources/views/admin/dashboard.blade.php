@@ -1,3 +1,4 @@
+
 @extends('admin.layouts.app')
 
 @section('title', 'Dashboard Admin')
@@ -19,18 +20,23 @@
     </div>
 
     <div class="card">
-        <h3>Total Produk</h3>
-        <h2>{{ $totalProducts }}</h2>
+        <h3>Total Tipe Kamar</h3>
+        <h2>{{ $totalRoomTypes }}</h2>
     </div>
 
     <div class="card">
-        <h3>Total Pesanan</h3>
-        <h2>{{ $totalOrders }}</h2>
+        <h3>Total Kamar</h3>
+        <h2>{{ $totalRooms }}</h2>
     </div>
 
     <div class="card">
-        <h3>Pesanan Pending</h3>
-        <h2>{{ $pendingOrders }}</h2>
+        <h3>Total Pemesanan</h3>
+        <h2>{{ $totalBookings }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Pemesanan Pending</h3>
+        <h2>{{ $pendingBookings }}</h2>
     </div>
 
     <div class="card">

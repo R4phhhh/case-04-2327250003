@@ -5,19 +5,28 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\OrderController;
+use App\Http\Controllers\RoomTypeController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\AnnouncementController;
 
 // HALAMAN UTAMA
 Route::get('/', function () {
+    if (auth()->check()) {
+        if (auth()->user()->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->route('dashboard');
+    }
+
     return redirect()->route('login');
 });
 
+// LOGIN DAN REGISTRASI
 // LOGIN DAN REGISTRASI PENGGUNA
 Route::middleware('guest')->group(function () {
+
     Route::get('/register', [AuthController::class, 'register'])
         ->name('register');
 
@@ -29,54 +38,67 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [AuthController::class, 'loginStore'])
         ->name('login.store');
-
-    // LOGIN ADMIN
-    Route::get('/admin/login', [AdminAuthController::class, 'login'])
-        ->name('admin.login');
-
-    Route::post('/admin/login', [AdminAuthController::class, 'loginStore'])
-        ->name('admin.login.store');
 });
+
+// LOGIN ADMIN
+Route::get('/admin/login', [AdminAuthController::class, 'login'])
+    ->name('admin.login');
+
+Route::post('/admin/login', [AdminAuthController::class, 'loginStore'])
+    ->name('admin.login.store');
 
 // HALAMAN PENGGUNA
 Route::middleware(['auth', 'role:user'])->group(function () {
 
+    // LOGOUT
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
+    // DASHBOARD
     Route::get('/dashboard', [UserController::class, 'dashboard'])
         ->name('dashboard');
 
-    Route::get('/products', [ProductController::class, 'index'])
-        ->name('products.index');
+    // DAFTAR TIPE KAMAR
+    Route::get('/room', [RoomTypeController::class, 'index'])
+        ->name('room.index');
 
-    Route::get('/cart', [CartController::class, 'index'])
-        ->name('cart.index');
+    // DETAIL TIPE KAMAR
+    Route::get('/room/{roomType}', [RoomTypeController::class, 'show'])
+        ->name('room.show');
 
-    Route::post('/cart/{product}', [CartController::class, 'add'])
-        ->name('cart.add');
+    // FORM PEMESANAN
+    Route::get('/room/{roomType}/booking', [BookingController::class, 'create'])
+        ->name('bookings.create');
 
-    Route::patch('/cart/{id}', [CartController::class, 'update'])
-        ->name('cart.update');
+    // PROSES PEMESANAN
+    Route::post('/bookings', [BookingController::class, 'store'])
+        ->name('bookings.store');
 
-    Route::delete('/cart/{id}', [CartController::class, 'remove'])
-        ->name('cart.remove');
+    // DAFTAR PEMESANAN
+    Route::get('/bookings', [BookingController::class, 'index'])
+        ->name('bookings.index');
 
-    Route::get('/orders', [OrderController::class, 'index'])
-        ->name('orders.index');
+    // DETAIL PEMESANAN
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])
+        ->name('bookings.show');
 
-    Route::post('/orders', [OrderController::class, 'store'])
-        ->name('orders.store');
+    // BATALKAN PEMESANAN
+    Route::patch('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])
+        ->name('bookings.cancel');
 
-    Route::get('/orders/{order}/payment', [PaymentController::class, 'create'])
+    // FORM PEMBAYARAN
+    Route::get('/bookings/{booking}/payment', [PaymentController::class, 'create'])
         ->name('payment.create');
 
-    Route::post('/orders/{order}/payment', [PaymentController::class, 'store'])
+    // KIRIM BUKTI PEMBAYARAN
+    Route::post('/bookings/{booking}/payment', [PaymentController::class, 'store'])
         ->name('payment.store');
 
+    // PENGUMUMAN
     Route::get('/announcements', [AnnouncementController::class, 'index'])
         ->name('announcements.index');
 });
+
 
 // HALAMAN ADMIN
 Route::prefix('admin')
@@ -84,53 +106,73 @@ Route::prefix('admin')
     ->middleware(['auth', 'role:admin'])
     ->group(function () {
 
+        // LOGOUT ADMIN
         Route::post('/logout', [AdminAuthController::class, 'logout'])
             ->name('logout');
 
+        // DASHBOARD
         Route::get('/dashboard', [AdminController::class, 'dashboard'])
             ->name('dashboard');
 
-        // PENDAFTARAN
+
+        // PENDAFTARAN PENGGUNA
         Route::get('/registrations', [AdminController::class, 'registrations'])
             ->name('registrations');
 
         Route::patch('/registrations/{user}', [AdminController::class, 'registrationUpdate'])
             ->name('registrations.update');
 
-        // PRODUK
-        Route::get('/products', [AdminController::class, 'products'])
-            ->name('products');
 
-        Route::get('/products/create', [AdminController::class, 'productCreate'])
-            ->name('products.create');
+        // KELOLA TIPE KAMAR
+        Route::get('/room-types', [AdminController::class, 'roomTypes'])
+            ->name('room-types');
 
-        Route::post('/products', [AdminController::class, 'productStore'])
-            ->name('products.store');
+        Route::get('/room-types/create', [AdminController::class, 'roomTypeCreate'])
+            ->name('room-types.create');
 
-        Route::get('/products/{product}/edit', [AdminController::class, 'productEdit'])
-            ->name('products.edit');
+        Route::post('/room-types', [AdminController::class, 'roomTypeStore'])
+            ->name('room-types.store');
 
-        Route::put('/products/{product}', [AdminController::class, 'productUpdate'])
-            ->name('products.update');
+        Route::get('/room-types/{roomType}/edit', [AdminController::class, 'roomTypeEdit'])
+            ->name('room-types.edit');
 
-        Route::delete('/products/{product}', [AdminController::class, 'productDelete'])
-            ->name('products.delete');
+        Route::put('/room-types/{roomType}', [AdminController::class, 'roomTypeUpdate'])
+            ->name('room-types.update');
 
-        // PESANAN
-        Route::get('/orders', [AdminController::class, 'orders'])
-            ->name('orders');
+        Route::delete('/room-types/{roomType}', [AdminController::class, 'roomTypeDelete'])
+            ->name('room-types.delete');
 
-        Route::patch('/orders/{order}', [AdminController::class, 'orderUpdate'])
-            ->name('orders.update');
 
-        // PEMBAYARAN
+        // KELOLA KAMAR
+        Route::get('/room', [AdminController::class, 'rooms'])
+            ->name('room');
+
+        Route::post('/room', [AdminController::class, 'roomStore'])
+            ->name('room.store');
+
+        Route::put('/room/{room}', [AdminController::class, 'roomUpdate'])
+            ->name('room.update');
+
+        Route::delete('/room/{room}', [AdminController::class, 'roomDelete'])
+            ->name('room.delete');
+
+
+        // KELOLA PEMESANAN
+        Route::get('/bookings', [AdminController::class, 'bookings'])
+            ->name('bookings');
+
+        Route::patch('/bookings/{booking}', [AdminController::class, 'bookingUpdate'])
+            ->name('bookings.update');
+
+
+        // KELOLA PEMBAYARAN
         Route::get('/payments', [AdminController::class, 'payments'])
             ->name('payments');
 
         Route::patch('/payments/{payment}', [AdminController::class, 'paymentUpdate'])
             ->name('payments.update');
 
-        // PENGUMUMAN
+        // KELOLA PENGUMUMAN
         Route::get('/announcements', [AdminController::class, 'announcements'])
             ->name('announcements');
 
@@ -149,3 +191,7 @@ Route::prefix('admin')
         Route::delete('/announcements/{announcement}', [AdminController::class, 'announcementDelete'])
             ->name('announcements.delete');
     });
+
+Route::get('/payment-proof/{paymentId}', [PaymentController::class, 'showProof'])
+        ->middleware('auth')
+        ->name('payment.proof');

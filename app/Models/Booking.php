@@ -4,14 +4,23 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Order extends Model
+class Booking extends Model
 {
     protected $fillable = [
         'user_id',
-        'order_code',
+        'booking_code',
+        'check_in',
+        'check_out',
+        'total_nights',
         'total_price',
         'status',
         'admin_note',
+    ];
+
+    protected $casts = [
+        'check_in' => 'date',
+        'check_out' => 'date',
+        'total_price' => 'decimal:2',
     ];
 
     public function user()
@@ -19,9 +28,9 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function orderItems()
+    public function bookingDetails()
     {
-        return $this->hasMany(OrderItem::class);
+        return $this->hasMany(BookingDetail::class);
     }
 
     public function payments()

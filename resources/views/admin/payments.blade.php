@@ -10,9 +10,9 @@
 
 <div class="card">
 
-    <h3>{{ $payment->order->order_code }}</h3>
+    <h3>{{ $payment->booking->booking_code }}</h3>
 
-    <p>Pengguna: {{ $payment->order->user->name }}</p>
+    <p>Pengguna: {{ $payment->booking->user->name }}</p>
 
     <p>Metode: {{ $payment->payment_method }}</p>
 
@@ -23,12 +23,15 @@
 
     <p>Status: <strong>{{ ucfirst($payment->status) }}</strong></p>
 
-    <p>
-        <a href="{{ asset('storage/' . $payment->proof) }}"
-           target="_blank">
-            Lihat Bukti Pembayaran
-        </a>
-    </p>
+    @if($payment->proof)
+        <p>
+            <img src="{{ route('payment.proof', ['paymentId' => $payment->id]) }}"
+                alt="Bukti Pembayaran"
+                style="width: 200px; height: auto;">
+        </p>
+    @else
+        <p>Bukti pembayaran belum diunggah.</p>
+    @endif
 
     @if($payment->admin_note)
         <p>Catatan: {{ $payment->admin_note }}</p>
@@ -43,13 +46,15 @@
             @method('PATCH')
 
             <textarea name="admin_note"
-                      placeholder="Catatan Admin"></textarea>
+                      placeholder="Catatan Admin">{{ $payment->admin_note }}</textarea>
 
-            <button name="status" value="accepted" class="green">
+            <br><br>
+
+            <button type="submit" name="status" value="accepted" class="green">
                 Terima Pembayaran
             </button>
 
-            <button name="status" value="rejected" class="red">
+            <button type="submit" name="status" value="rejected" class="red">
                 Tolak Pembayaran
             </button>
 

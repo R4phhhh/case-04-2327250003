@@ -2,65 +2,108 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Order;
+use App\Models\Booking;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PaymentController extends Controller
 {
-    public function create(Order $order)
+    public function create(Booking $booking)
     {
-        abort_unless($order->user_id === auth()->id(), 403);
+        abort_unless($booking->user_id === auth()->id(), 403);
 
-        if ($order->status !== 'accepted') {
-            return back()->with('error', 'Pesanan belum diterima Admin.');
+        if ($booking->status !== 'accepted') {
+            return back()->with('error', 'Pemesanan belum diterima Admin.');
         }
 
-        $pendingPayment = $order->payments()
-            ->where('status', 'pending')
-            ->exists();
-
-        $acceptedPayment = $order->payments()
-            ->where('status', 'accepted')
-            ->exists();
-
-        if ($pendingPayment || $acceptedPayment) {
-            return back()->with('error', 'Pembayaran sedang diproses atau sudah diterima.');
-        }
-
-        return view('user.payment', compact('order'));
-    }
-
-    public function store(Request $request, Order $order)
-    {
-        abort_unless($order->user_id === auth()->id(), 403);
-
-        if ($order->status !== 'accepted') {
-            return back()->with('error', 'Pesanan belum diterima Admin.');
-        }
-
-        $alreadyPaid = $order->payments()
+        $alreadyPaid = $booking->payments()
             ->whereIn('status', ['pending', 'accepted'])
             ->exists();
 
         if ($alreadyPaid) {
-            return back()->with('error', 'Pembayaran sudah dikirim atau diterima.');
+            return back()->with('error', 'Pembayaran sedang diproses atau sudah diterima.');
+        }
+
+        return view('user.payment', compact('booking'));
+    }
+
+    public function store(Request $request, Booking $booking)
+    {
+        abort_unless($booking->user_id === auth()->id(), 403);
+
+        if ($booking->status !== 'accepted') {
+            return back()->with('error', 'Pemesanan belum diterima Admin.');
         }
 
         $request->validate([
-            'payment_method' => 'required|string|max:100',
+            'payment_method' => 'required|in:Transfer Bank,E-Wallet',
             'proof' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $path = $request->file('proof')->store('payment-proofs', 'public');
+        $path = $request->file('proof')
+            ->store('payment-proofs', 'public');
 
-        $order->payments()->create([
-            'payment_method' => $request->payment_method,
-            'amount' => $order->total_price,
-            'proof' => $path,
-            'status' => 'pending',
-        ]);
+        try {
+            DB::transaction(function () use ($booking, $request, $path) {
 
-        return redirect()->route('orders.index')
+                $lockedBooking = Booking::where('id', $booking->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($lockedBooking->status !== 'accepted') {
+                    throw new \Exception('Pemesanan belum diterima Admin.');
+                }
+
+                $alreadyPaid = $lockedBooking->payments()
+                    ->whereIn('status', ['pending', 'accepted'])
+                    ->exists();
+
+                if ($alreadyPaid) {
+                    throw new \Exception('Pembayaran sudah dikirim atau diterima.');
+                }
+
+                $lockedBooking->payments()->create([
+                    'payment_method' => $request->payment_method,
+                    'amount' => $lockedBooking->total_price,
+                    'proof' => $path,
+                    'status' => 'pending',
+                ]);
+            });
+        } catch (\Exception $e) {
+            Storage::disk('public')->delete($path);
+
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('bookings.index')
             ->with('success', 'Bukti pembayaran berhasil dikirim dan menunggu verifikasi.');
+    }
+
+    public function showProof($paymentId)
+    {
+        $payment = \App\Models\Payment::with('booking')
+            ->findOrFail($paymentId);
+
+        $user = auth()->user();
+
+        $isAdmin = $user && strtolower(trim($user->role)) === 'admin';
+
+        $isOwner = $user && $payment->booking->user_id == $user->id;
+
+        // Admin atau pemilik booking boleh melihat bukti pembayaran
+        abort_unless(
+            $user->role === 'admin' ||
+            $payment->booking->user_id === $user->id,
+            403
+        );
+
+        // Periksa file pada disk public Laravel
+        if (!Storage::disk('public')->exists($payment->proof)) {
+            abort(404, 'File bukti pembayaran tidak ditemukan.');
+        }
+
+        // Kirim file gambar langsung ke browser
+        return Storage::disk('public')->response($payment->proof);
     }
 }

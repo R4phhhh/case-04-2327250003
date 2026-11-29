@@ -1,0 +1,632 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+:root {
+    --primary: #172b4d;
+    --primary-dark: #10213d;
+    --gold: #c6a15b;
+    --gold-light: #f6efdf;
+    --background: #f5f7fb;
+    --surface: #ffffff;
+    --text: #263449;
+    --muted: #8290a3;
+    --border: #e8edf3;
+    --success: #16845b;
+    --danger: #d84c4c;
+    --warning: #b98525;
+    --shadow: 0 8px 30px rgba(23,43,77,.06);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+h1, h2, h3, h4 {
+    color: var(--primary);
+}
+
+h1, h2 {
+    font-family: 'Playfair Display', serif;
+}
+
+p {
+    line-height: 1.7;
+}
+
+/* USER NAVBAR */
+
+.user-navbar {
+    background: var(--primary);
+    color: white;
+    padding: 0 6%;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 18px rgba(0,0,0,.08);
+}
+
+.brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: .5px;
+}
+
+.brand span {
+    color: var(--gold);
+}
+
+.user-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.user-nav-links a {
+    color: #dce3ed;
+    font-weight: 500;
+    transition: .2s;
+}
+
+.user-nav-links a:hover {
+    color: var(--gold);
+}
+
+/* PAGE CONTAINER */
+
+.page-container {
+    width: min(1200px, 92%);
+    margin: 35px auto;
+    min-height: 65vh;
+}
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.page-heading h1 {
+    font-size: 32px;
+    margin: 0 0 8px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    margin: 0;
+}
+
+/* ADMIN LAYOUT */
+
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    background: var(--primary-dark);
+    color: white;
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-sidebar .brand {
+    padding: 0 12px 30px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.sidebar-label {
+    color: #8190a8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 25px 12px 12px;
+    text-transform: uppercase;
+}
+
+.admin-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-menu a {
+    display: block;
+    color: #cbd5e1;
+    padding: 12px 14px;
+    border-radius: 9px;
+    transition: .2s;
+}
+
+.admin-menu a:hover,
+.admin-menu a.active {
+    background: rgba(198,161,91,.16);
+    color: #e7c681;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-topbar {
+    height: 76px;
+    padding: 0 35px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.admin-content {
+    padding: 35px;
+}
+
+/* CARDS */
+
+.card, .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    transition: .2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-card h3 {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 15px;
+}
+
+.stat-card h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 30px;
+    margin: 0;
+    font-weight: 800;
+}
+
+/* BUTTONS */
+
+.btn,
+button,
+input[type="submit"],
+input[type="button"] {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 11px 18px;
+    background-color: var(--primary);
+    color: #ffffff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    opacity: 1;
+    visibility: visible;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: background-color .2s, transform .2s;
+}
+
+.btn:hover,
+button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover {
+    background-color: var(--primary-dark);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-gold {
+    background-color: var(--gold);
+    color: #172b4d;
+}
+
+.btn-gold:hover {
+    background-color: #b48d48;
+    color: #172b4d;
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: #bd3838;
+    color: #ffffff;
+}
+
+.btn-success {
+    background-color: var(--success);
+    color: #ffffff;
+}
+
+.btn-success:hover {
+    background-color: #106b49;
+    color: #ffffff;
+}
+
+.btn-secondary {
+    background-color: #e9eef5;
+    color: var(--primary);
+}
+
+.btn-secondary:hover {
+    background-color: #dce4ef;
+    color: var(--primary);
+}
+
+.btn-sm {
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+/* FORMS */
+
+form {
+    margin-top: 12px;
+}
+
+label {
+    display: block;
+    color: var(--primary);
+    font-weight: 600;
+    margin: 14px 0 7px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+select,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    background: #fff;
+    color: var(--text);
+    transition: .2s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(198,161,91,.12);
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+/* TABLES */
+
+.table-wrapper {
+    overflow-x: auto;
+    background: white;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+th {
+    background: #f7f9fc;
+    color: #66758a;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    text-align: left;
+}
+
+th, td {
+    padding: 15px 17px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+td {
+    color: var(--text);
+}
+
+tr:last-child td {
+    border-bottom: 0;
+}
+
+/* STATUS */
+
+.badge, .status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #edf1f6;
+    color: #64748b;
+}
+
+.status.pending, .badge.pending {
+    background: #fff3d8;
+    color: #a36b0b;
+}
+
+.status.accepted, .status.approved,
+.badge.accepted, .badge.approved {
+    background: #e0f5eb;
+    color: #16845b;
+}
+
+.status.rejected, .badge.rejected {
+    background: #fde8e8;
+    color: #c33f3f;
+}
+
+/* ALERTS */
+
+.alert {
+    padding: 14px 17px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-weight: 500;
+}
+
+.alert-success {
+    color: #176c4d;
+    background: #e1f5eb;
+}
+
+.alert-danger, .alert-error {
+    color: #a83232;
+    background: #fde9e9;
+}
+
+/* ROOM / IMAGE */
+
+img {
+    max-width: 100%;
+}
+
+.room-image, .card img {
+    border-radius: 12px;
+}
+
+img[alt="Bukti Pembayaran"] {
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 5px;
+    background: white;
+}
+
+/* FOOTER */
+
+.user-footer {
+    padding: 28px;
+    background: var(--primary-dark);
+    color: #cbd5e1;
+    text-align: center;
+    margin-top: 50px;
+}
+
+/* AUTH PAGE */
+
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    background:
+        linear-gradient(135deg, rgba(16,33,61,.96), rgba(23,43,77,.88)),
+        url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600') center/cover;
+}
+
+.auth-card {
+    width: min(440px, 100%);
+    background: white;
+    padding: 38px;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+
+.auth-card h1 {
+    font-size: 30px;
+    margin-top: 0;
+}
+
+.auth-card .brand {
+    color: var(--primary);
+    display: block;
+    margin-bottom: 25px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 800px) {
+    .admin-sidebar {
+        width: 205px;
+    }
+
+    .admin-content {
+        padding: 22px;
+    }
+
+    .admin-topbar {
+        padding: 0 20px;
+    }
+}
+
+@media(max-width: 600px) {
+    .admin-wrapper {
+        display: block;
+    }
+
+    .admin-sidebar {
+        width: 100%;
+        padding: 15px;
+    }
+
+    .admin-sidebar .brand {
+        padding-bottom: 15px;
+    }
+
+    .admin-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+
+    .sidebar-label {
+        padding-top: 15px;
+    }
+
+    .admin-content {
+        padding: 18px 13px;
+    }
+
+    .admin-topbar {
+        height: auto;
+        min-height: 60px;
+        padding: 15px;
+    }
+
+    .user-navbar {
+        padding: 18px 5%;
+    }
+
+    .user-nav-links {
+        gap: 14px;
+    }
+
+    .page-heading h1 {
+        font-size: 26px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    th, td {
+        padding: 12px;
+        white-space: nowrap;
+    }
+}
+
+/* NORMAL BUTTON - TANPA ANIMASI */
+
+button,
+.btn,
+input[type="submit"],
+input[type="button"],
+a.btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    padding: 10px 18px !important;
+    min-height: 38px !important;
+
+    background: var(--primary) !important;
+    color: #ffffff !important;
+
+    border: none !important;
+    border-radius: 8px !important;
+
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    transform: none !important;
+    scale: 1 !important;
+    animation: none !important;
+    transition: none !important;
+
+    cursor: pointer;
+}
+
+/* HOVER NORMAL */
+button:hover,
+.btn:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+a.btn:hover {
+    transform: none !important;
+    scale: 1 !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+/* TOMBOL TERIMA */
+.btn-accept {
+    background: #16845b !important;
+    color: white !important;
+}
+
+/* TOMBOL TOLAK */
+.btn-reject {
+    background: #d84c4c !important;
+    color: white !important;
+}
+
+/* TOMBOL SUKSES */
+.btn-success {
+    background: #16845b !important;
+    color: white !important;
+}
+
+/* TOMBOL DANGER */
+.btn-danger {
+    background: #d84c4c !important;
+    color: white !important;
+}
+
+/* TOMBOL SECONDARY */
+.btn-secondary {
+    background: #e9eef5 !important;
+    color: var(--primary) !important;
+}
