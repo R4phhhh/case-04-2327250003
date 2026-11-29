@@ -14,9 +14,13 @@
     <div style="margin-top: 20px;">
 
         @if ($roomType->image)
-            <img src="{{ asset('storage/' . $roomType->image) }}"
-                 alt="{{ $roomType->name }}"
-                 style="width: 100%; max-height: 400px; object-fit: cover; border-radius: 10px;">
+            <img
+                src="{{ asset('storage/' . $roomType->image) }}"
+                alt="{{ $roomType->name }}"
+                loading="eager"
+                decoding="async"
+                style="width: 100%; max-height: 400px; object-fit: cover; border-radius: 10px;"
+            >
         @else
             <div style="height: 300px; background: #e9edf3; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #718096;">
                 Gambar belum tersedia
