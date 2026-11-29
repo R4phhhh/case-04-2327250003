@@ -32,12 +32,6 @@
             <a href="{{ route('admin.announcements') }}">▤ Pengumuman</a>
         </nav>
 
-        <div class="sidebar-label">Akun</div>
-
-        <nav class="admin-menu">
-            <a href="{{ url('/') }}">↗ Lihat Website</a>
-        </nav>
-
     </aside>
 
     <div class="admin-main">

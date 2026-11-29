@@ -1,10 +1,10 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Manajemen Pengumuman')
+@section('title', 'Kelola Pengumuman')
 
 @section('content')
 
-<h2>Manajemen Pengumuman</h2>
+<h2>Kelola Pengumuman</h2>
 
 <a href="{{ route('admin.announcements.create') }}" class="btn">
     + Tambah Pengumuman
