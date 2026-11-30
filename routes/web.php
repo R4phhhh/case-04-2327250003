@@ -190,6 +190,18 @@ Route::prefix('admin')
 
         Route::delete('/announcements/{announcement}', [AdminController::class, 'announcementDelete'])
             ->name('announcements.delete');
+
+        Route::patch('/notifications/{notification}/read', function (string $notification) {
+
+            $item = auth()->user()
+                ->notifications()
+                ->findOrFail($notification);
+
+            $item->markAsRead();
+
+            return back();
+
+        })->name('notifications.read');
     });
 
 Route::get('/payment-proof/{paymentId}', [PaymentController::class, 'showProof'])

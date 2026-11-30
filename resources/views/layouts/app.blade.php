@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Hotel Reservation')</title>
     @vite([
         'resources/css/app.css',
@@ -11,7 +12,6 @@
     ])
 </head>
 <body>
-
 <nav class="user-navbar">
     <a href="{{ Route::has('dashboard') ? route('dashboard') : url('/') }}" class="brand">
         GRAND<span>STAY.</span>
@@ -85,6 +85,15 @@
     <p>Pengalaman menginap yang nyaman dan berkesan.</p>
     <small>&copy; {{ date('Y') }} GrandStay Hotel. All rights reserved.</small>
 </footer>
+
+@auth
+<script>
+    window.grandstayUser = @json([
+        'id' => auth()->id(),
+        'role' => auth()->user()->role,
+    ]);
+</script>
+@endauth
 
 </body>
 </html>

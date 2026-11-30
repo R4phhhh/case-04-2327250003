@@ -10,6 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use App\Events\BookingCreated;
+use App\Jobs\NotifyAdminsOfNewBooking;
+use App\Jobs\RecordBookingActivity;
 
 class BookingController extends Controller
 {
@@ -110,6 +113,16 @@ class BookingController extends Controller
         if (!$booking) {
             return back()->with('error', 'Maaf, kamar sudah dipesan untuk tanggal tersebut.');
         }
+
+        // Dua pekerjaan independen dimasukkan ke queue
+        NotifyAdminsOfNewBooking::dispatch($booking->id);
+        RecordBookingActivity::dispatch($booking->id);
+
+        // Kirim event WebSocket kepada admin
+        event(new BookingCreated(
+            $booking->id,
+            $booking->booking_code
+        ));
 
         return redirect()->route('bookings.index')
             ->with('success', 'Pemesanan kamar berhasil dibuat.');

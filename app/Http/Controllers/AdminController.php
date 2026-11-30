@@ -10,6 +10,8 @@ use App\Models\Payment;
 use App\Models\Announcement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Events\BookingStatusUpdated;
+use App\Events\PaymentStatusUpdated;
 
 class AdminController extends Controller
 {
@@ -269,6 +271,17 @@ class AdminController extends Controller
             'admin_note' => $request->admin_note,
         ]);
 
+        $message = $request->status === 'accepted'
+            ? 'Pemesanan '.$booking->booking_code.' telah diterima Admin.'
+            : 'Pemesanan '.$booking->booking_code.' telah ditolak Admin.';
+
+        event(new BookingStatusUpdated(
+            $booking->id,
+            $booking->user_id,
+            $booking->status,
+            $message
+        ));
+
         return back()->with(
             'success',
             'Status pemesanan berhasil diperbarui.'
@@ -303,6 +316,19 @@ class AdminController extends Controller
             'status' => $request->status,
             'admin_note' => $request->admin_note,
         ]);
+
+        $payment->loadMissing('booking');
+
+        $message = $request->status === 'accepted'
+            ? 'Pembayaran '.$payment->booking->booking_code.' berhasil diverifikasi.'
+            : 'Pembayaran '.$payment->booking->booking_code.' ditolak Admin.';
+
+        event(new PaymentStatusUpdated(
+            $payment->id,
+            $payment->booking->user_id,
+            $payment->status,
+            $message
+        ));
 
         return back()->with(
             'success',

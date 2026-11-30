@@ -6,6 +6,8 @@ use App\Models\Booking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Events\PaymentSubmitted;
+use App\Jobs\NotifyAdminsOfPayment;
 
 class PaymentController extends Controller
 {
@@ -45,7 +47,7 @@ class PaymentController extends Controller
             ->store('payment-proofs', 'public');
 
         try {
-            DB::transaction(function () use ($booking, $request, $path) {
+            $payment = DB::transaction(function () use ($booking, $request, $path) {
 
                 $lockedBooking = Booking::where('id', $booking->id)
                     ->lockForUpdate()
@@ -63,18 +65,28 @@ class PaymentController extends Controller
                     throw new \Exception('Pembayaran sudah dikirim atau diterima.');
                 }
 
-                $lockedBooking->payments()->create([
+                return $lockedBooking->payments()->create([
                     'payment_method' => $request->payment_method,
                     'amount' => $lockedBooking->total_price,
                     'proof' => $path,
                     'status' => 'pending',
                 ]);
             });
+
         } catch (\Exception $e) {
             Storage::disk('public')->delete($path);
 
             return back()->with('error', $e->getMessage());
         }
+
+        // Notifikasi admin diproses melalui queue
+        NotifyAdminsOfPayment::dispatch($payment->id);
+
+        // Kirim event real-time kepada admin
+        event(new PaymentSubmitted(
+            $payment->id,
+            $booking->booking_code
+        ));
 
         return redirect()->route('bookings.index')
             ->with('success', 'Bukti pembayaran berhasil dikirim dan menunggu verifikasi.');
