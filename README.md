@@ -45,8 +45,8 @@ Admin: Bertugas mengelola data kamar, memverifikasi pendaftaran pelanggan, menge
 | PHP | 8.6.0 |
 | Laravel | 13.44.1 |
 | Database | MySQL 8.4.3, minimal 3 tabel |
-| Framework CSS | Custom CSS |
-| Library tambahan | Vite |
+| Framework CSS | Custom CSS, Alpine.js, Tailwind |
+| Library tambahan | Vite, Laravel Echo, Pusher JS, Laravel Vite Plugin |
 
 ## Struktur Database
 
@@ -94,6 +94,10 @@ laravel/tinker      : Menjalankan perintah Laravel melalui terminal.
 vite	            : Mengelola aset frontend.
 laravel-vite-plugin : Menghubungkan Vite dengan Laravel.
 alpinejs	        : Menambahkan interaksi pada halaman web.
+laravel/echo        : Menghubungkan Laravel dengan layanan broadcasting untuk notifikasi realtime.
+pusher-js           : Menghubungkan frontend dengan Pusher Channels melalui WebSocket.
+pusher              : Mengirimkan event broadcasting dari backend Laravel ke Pusher.
+tailwindcss         : Mengatur tampilan dan desain antarmuka website.
 
 ## Penggunaan AI
 
