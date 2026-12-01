@@ -104,6 +104,7 @@ tailwindcss         : Mengatur tampilan dan desain antarmuka website.
 | Tools AI | Dipakai untuk | Link percakapan |
 |---|---|---|
 | ChatGPT | Pembuatan dasar website | https://chatgpt.com/share/6b0bf503-e330-83ec-937e-cf5c92282571 |
+| ChatGPT | Penyesuaian dengan tema | https://chatgpt.com/share/6b0e7b6c-2dd0-83ec-8598-ea7f183e01e3 |
 
 ## Screenshot
 
