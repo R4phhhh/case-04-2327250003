@@ -104,7 +104,7 @@ tailwindcss         : Mengatur tampilan dan desain antarmuka website.
 | Tools AI | Dipakai untuk | Link percakapan |
 |---|---|---|
 | ChatGPT | Pembuatan dasar website | https://chatgpt.com/share/6b0bf503-e330-83ec-937e-cf5c92282571 |
-| ChatGPT | Penyesuaian dengan tema | https://chatgpt.com/share/6b0e7b6c-2dd0-83ec-8598-ea7f183e01e3 |
+| ChatGPT | Penyesuaian dengan tema | https://chatgpt.com/share/6b0e7bf7-97e4-83ec-86a7-5b955d43a3bd, https://chatgpt.com/share/6b0e7b6c-2dd0-83ec-8598-ea7f183e01e3, https://chatgpt.com/share/6b0e7c03-accc-83ec-a8a9-0f9c1feb961c, https://chatgpt.com/share/6b0e7c20-dc38-83ec-b946-6dd7a9ae8cf6, https://chatgpt.com/share/6b0e7c33-4c98-83ec-a692-aa485e4d68ec, https://chatgpt.com/share/6b0e7c43-1e40-83ec-8dde-0838e95e8805, https://chatgpt.com/share/6b0e7c53-b324-83ec-907b-68ec66fce70e, https://chatgpt.com/share/6b0e7c67-bc64-83ec-b991-f8d3ba0ffb76, https://chatgpt.com/share/6b0e7cb5-4484-83ec-ad9d-49a39ec6568c, https://chatgpt.com/share/6b0e7cc6-6a48-83ec-a1a2-bc0728898ed1, https://chatgpt.com/share/6b0e7cd9-0c2c-83ec-abc8-da51df5dcef3, https://chatgpt.com/share/6b0e7ce8-a64c-83ec-9292-641c2e1a1cee, https://chatgpt.com/share/6b0e7cff-92dc-83ec-aa08-4f5a05a449ff, https://chatgpt.com/share/6b0e7d12-be64-83ec-b12a-01dcb452519f |
 
 ## Screenshot
 
