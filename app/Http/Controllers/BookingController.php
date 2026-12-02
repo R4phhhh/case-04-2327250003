@@ -63,6 +63,14 @@ class BookingController extends Controller
         $checkOut = Carbon::parse($request->check_out);
         $totalNights = (int) $checkIn->diffInDays($checkOut);
 
+        if ($totalNights > 7) {
+            return back()
+                ->withErrors([
+                    'check_out' => 'Tanggal check-out maksimal 7 malam setelah check-in.'
+                ])
+                ->withInput();
+        }
+
         $booking = DB::transaction(function () use ($request, $checkIn, $checkOut, $totalNights) {
 
             $roomType = RoomType::where('id', $request->room_type_id)

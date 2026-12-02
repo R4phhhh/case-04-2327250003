@@ -71,6 +71,12 @@
             required
         >
 
+        @error('check_out')
+            <p class="text-red-500 text-sm mt-1">
+                {{ $message }}
+            </p>
+        @enderror
+
         <button type="submit" style="width: 100%; margin-top: 15px;">
             Konfirmasi Pemesanan
         </button>
